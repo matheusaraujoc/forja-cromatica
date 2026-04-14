@@ -1,0 +1,631 @@
+/* ==========================================
+   FORJA CROMÁTICA — Conversor 3D de Cores
+   Estilos Principais
+   ========================================== */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --void: #060609;
+    --glass: rgba(12, 12, 20, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.07);
+    --glass-hover: rgba(255, 255, 255, 0.12);
+    --text: #e2ddd5;
+    --text-dim: rgba(226, 221, 213, 0.4);
+    --text-ghost: rgba(226, 221, 213, 0.2);
+    --gold: #d4a853;
+    --font-title: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-ui: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--void);
+    color: var(--text);
+    font-family: var(--font-ui);
+}
+
+/* =====================
+   THREE.JS CANVAS
+   ===================== */
+#scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+/* =====================
+   UI OVERLAY GRID
+   ===================== */
+.ui {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: 340px 1fr 280px;
+    grid-template-rows: auto 1fr auto;
+    padding: 1.2rem;
+    gap: 1rem;
+}
+
+@media (max-width: 1000px) {
+    .ui {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto auto;
+        padding: 0.8rem;
+        overflow-y: auto;
+    }
+
+    .left-panel {
+        max-height: 40vh;
+        overflow-y: auto;
+    }
+
+    .right-panel {
+        position: static !important;
+    }
+}
+
+/* =====================
+   GLASS PANELS
+   ===================== */
+.panel {
+    pointer-events: auto;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color 0.4s;
+}
+
+.panel:hover {
+    border-color: var(--glass-hover);
+}
+
+/* =====================
+   HEADER
+   ===================== */
+.header {
+    grid-column: 1 / -1;
+    pointer-events: none;
+    text-align: center;
+    padding: 0.5rem 0;
+}
+
+.header h1 {
+    font-family: var(--font-title);
+    font-weight: 300;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+.header h1 em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--gold);
+}
+
+.header .sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    margin-top: 0.4rem;
+}
+
+/* =====================
+   LEFT PANEL (Systems)
+   ===================== */
+.left-panel {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-height: 80vh;
+    overflow-y: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* =====================
+   SYSTEM BLOCKS
+   ===================== */
+.sys-block {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: default;
+}
+
+.sys-block:hover,
+.sys-block.active {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.sys-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+}
+
+.sys-name {
+    font-family: var(--font-title);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.sys-tag {
+    font-size: 0.5rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+}
+
+/* =====================
+   CHANNELS (Slider Rows)
+   ===================== */
+.ch {
+    display: grid;
+    grid-template-columns: 24px 1fr 52px;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+}
+
+.ch:last-child {
+    margin-bottom: 0;
+}
+
+.ch-label {
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+/* =====================
+   SLIDER
+   ===================== */
+.slider-box {
+    position: relative;
+    height: 32px;
+    display: flex;
+    align-items: center;
+}
+
+.slider-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: transparent;
+    border-radius: 3px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--void);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: transform 0.15s;
+    margin-top: -6px;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+}
+
+input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: transparent;
+    border-radius: 3px;
+    border: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--void);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+}
+
+/* =====================
+   CHANNEL VALUE INPUT
+   ===================== */
+.ch-val {
+    font-size: 0.7rem;
+    color: var(--text);
+    font-family: var(--font-ui);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 0.3rem 0.4rem;
+    width: 52px;
+    outline: none;
+    text-align: right;
+    transition: border-color 0.3s;
+}
+
+.ch-val:focus {
+    border-color: var(--gold);
+}
+
+/* =====================
+   RIGHT PANEL
+   ===================== */
+.right-panel {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    pointer-events: auto;
+}
+
+/* =====================
+   HEX CARD
+   ===================== */
+.hex-card {
+    text-align: center;
+    padding: 1rem;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.hex-card:hover {
+    border-color: var(--gold);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.hex-card .lbl {
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    margin-bottom: 0.3rem;
+}
+
+.hex-code {
+    font-family: var(--font-ui);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+}
+
+.hex-card .hint {
+    font-size: 0.5rem;
+    color: var(--text-ghost);
+    margin-top: 0.3rem;
+    transition: color 0.3s;
+}
+
+.hex-card:hover .hint {
+    color: var(--gold);
+}
+
+/* =====================
+   HEX INPUT
+   ===================== */
+.hex-in-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.2rem;
+}
+
+.hex-in-row label {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    white-space: nowrap;
+}
+
+.hex-in {
+    flex: 1;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 0.5rem 0.6rem;
+    outline: none;
+    letter-spacing: 0.04em;
+    transition: border-color 0.3s;
+}
+
+.hex-in:focus {
+    border-color: var(--gold);
+}
+
+/* =====================
+   HARMONIES
+   ===================== */
+.harm-title {
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-bottom: 0.6rem;
+}
+
+.harm-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+    margin-bottom: 0.3rem;
+    margin-top: 0.5rem;
+}
+
+.harm-label:first-of-type {
+    margin-top: 0;
+}
+
+.harm-row {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.harm-sw {
+    flex: 1;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+}
+
+.harm-sw:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    z-index: 2;
+}
+
+.harm-sw .tip {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: var(--void);
+    color: var(--text);
+    font-size: 0.55rem;
+    font-family: var(--font-ui);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--glass-border);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+}
+
+.harm-sw:hover .tip {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* =====================
+   HISTORY
+   ===================== */
+.hist-title {
+    font-family: var(--font-title);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+}
+
+.hist-grid {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.hist-chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.hist-chip:hover {
+    transform: scale(1.3);
+    z-index: 1;
+}
+
+/* =====================
+   BOTTOM BAR
+   ===================== */
+.bottom-bar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    pointer-events: none;
+    text-align: center;
+    padding: 0.3rem 0;
+}
+
+.bottom-bar span {
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-ghost);
+}
+
+/* =====================
+   SHAPE SELECTOR
+   ===================== */
+.shape-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+    margin-top: 0.3rem;
+    pointer-events: auto;
+}
+
+.shape-btn {
+    font-family: var(--font-ui);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.shape-btn:hover,
+.shape-btn.active {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(212, 168, 83, 0.06);
+}
+
+/* =====================
+   SCROLLBAR
+   ===================== */
+::-webkit-scrollbar {
+    width: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+/* =====================
+   ANIMATIONS
+   ===================== */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.panel,
+.sys-block {
+    animation: fadeUp 0.5s ease-out backwards;
+}
+
+.sys-block:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.sys-block:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.sys-block:nth-child(3) {
+    animation-delay: 0.19s;
+}
+
+.sys-block:nth-child(4) {
+    animation-delay: 0.26s;
+}
+
+/* =====================
+   BOTÃO DE COPIAR SISTEMAS
+   ===================== */
+.copy-btn {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    color: var(--text-ghost);
+    padding: 0.3rem 0.4rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.copy-btn:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: rgba(212, 168, 83, 0.06);
+    transform: scale(1.05);
+}
+
+.copy-btn.success {
+    color: #50b850;
+    border-color: #50b850;
+}

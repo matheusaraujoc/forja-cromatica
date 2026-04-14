@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forja Cromática — Conversor 3D de Cores</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Three.js Canvas -->
+    <canvas id="scene"></canvas>
+
+    <!-- UI Overlay -->
+    <div class="ui">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Forja <em>Cromática</em></h1>
+            <div class="sub">Transmutação de Cores em Tempo Real</div>
+        </div>
+
+        <!-- LEFT PANEL — Color Systems -->
+        <div class="left-panel">
+
+            <!-- RGB -->
+            <div class="sys-block" id="sys-rgb">
+                <div class="sys-head">
+                    <div>
+                        <div class="sys-name">RGB</div>
+                        <div class="sys-tag">Aditivo · Luz</div>
+                    </div>
+                    <button class="copy-btn" onclick="copySystem('rgb', this)" title="Copiar RGB"
+                        aria-label="Copiar formato RGB">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#e05050">R</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-r"></div>
+                        <input type="range" min="0" max="255" value="180" data-s="rgb" data-c="r">
+                    </div>
+                    <input type="text" class="ch-val" data-s="rgb" data-c="r" value="180">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#50b850">G</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-g"></div>
+                        <input type="range" min="0" max="255" value="120" data-s="rgb" data-c="g">
+                    </div>
+                    <input type="text" class="ch-val" data-s="rgb" data-c="g" value="120">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#5078e0">B</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-b"></div>
+                        <input type="range" min="0" max="255" value="220" data-s="rgb" data-c="b">
+                    </div>
+                    <input type="text" class="ch-val" data-s="rgb" data-c="b" value="220">
+                </div>
+            </div>
+
+            <!-- CMYK -->
+            <div class="sys-block" id="sys-cmyk">
+                <div class="sys-head">
+                    <div>
+                        <div class="sys-name">CMYK</div>
+                        <div class="sys-tag">Subtrativo · Impressão</div>
+                    </div>
+                    <button class="copy-btn" onclick="copySystem('cmyk', this)" title="Copiar CMYK"
+                        aria-label="Copiar formato CMYK">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#00bcd4">C</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-c"></div>
+                        <input type="range" min="0" max="100" value="18" data-s="cmyk" data-c="c">
+                    </div>
+                    <input type="text" class="ch-val" data-s="cmyk" data-c="c" value="18%">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#e91e8c">M</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-m"></div>
+                        <input type="range" min="0" max="100" value="45" data-s="cmyk" data-c="m">
+                    </div>
+                    <input type="text" class="ch-val" data-s="cmyk" data-c="m" value="45%">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#fdd835">Y</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-y"></div>
+                        <input type="range" min="0" max="100" value="0" data-s="cmyk" data-c="y">
+                    </div>
+                    <input type="text" class="ch-val" data-s="cmyk" data-c="y" value="0%">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#aaa">K</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-k"></div>
+                        <input type="range" min="0" max="100" value="14" data-s="cmyk" data-c="k">
+                    </div>
+                    <input type="text" class="ch-val" data-s="cmyk" data-c="k" value="14%">
+                </div>
+            </div>
+
+            <!-- HSL -->
+            <div class="sys-block" id="sys-hsl">
+                <div class="sys-head">
+                    <div>
+                        <div class="sys-name">HSL</div>
+                        <div class="sys-tag">Matiz · Saturação · Luz</div>
+                    </div>
+                    <button class="copy-btn" onclick="copySystem('hsl', this)" title="Copiar HSL"
+                        aria-label="Copiar formato HSL">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#a855f7">H</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsl-h"></div>
+                        <input type="range" min="0" max="360" value="256" data-s="hsl" data-c="h">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsl" data-c="h" value="256°">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#c084fc">S</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsl-s"></div>
+                        <input type="range" min="0" max="100" value="55" data-s="hsl" data-c="s">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsl" data-c="s" value="55%">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#d8b4fe">L</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsl-l"></div>
+                        <input type="range" min="0" max="100" value="67" data-s="hsl" data-c="l">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsl" data-c="l" value="67%">
+                </div>
+            </div>
+
+            <!-- HSV -->
+            <div class="sys-block" id="sys-hsv">
+                <div class="sys-head">
+                    <div>
+                        <div class="sys-name">HSV</div>
+                        <div class="sys-tag">Matiz · Saturação · Valor</div>
+                    </div>
+                    <button class="copy-btn" onclick="copySystem('hsv', this)" title="Copiar HSV"
+                        aria-label="Copiar formato HSV">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#f97316">H</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsv-h"></div>
+                        <input type="range" min="0" max="360" value="256" data-s="hsv" data-c="h">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsv" data-c="h" value="256°">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#fb923c">S</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsv-s"></div>
+                        <input type="range" min="0" max="100" value="45" data-s="hsv" data-c="s">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsv" data-c="s" value="45%">
+                </div>
+                <div class="ch">
+                    <div class="ch-label" style="color:#fdba74">V</div>
+                    <div class="slider-box">
+                        <div class="slider-bg" id="tr-hsv-v"></div>
+                        <input type="range" min="0" max="100" value="86" data-s="hsv" data-c="v">
+                    </div>
+                    <input type="text" class="ch-val" data-s="hsv" data-c="v" value="86%">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL — Visualization -->
+        <div class="right-panel">
+
+            <div class="panel">
+                <div class="hex-card" id="hexCard" onclick="copyHex()">
+                    <div class="lbl">Hexadecimal</div>
+                    <div class="hex-code" id="hexCode">#B478DC</div>
+                    <div class="hint">clique para copiar</div>
+                </div>
+                <div class="hex-in-row">
+                    <label>HEX</label>
+                    <input type="text" class="hex-in" id="hexIn" placeholder="#B478DC" maxlength="7">
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="harm-title">Harmonias</div>
+                <div class="harm-label">Complementar</div>
+                <div class="harm-row" id="hComp"></div>
+                <div class="harm-label">Análogas</div>
+                <div class="harm-row" id="hAnal"></div>
+                <div class="harm-label">Tríade</div>
+                <div class="harm-row" id="hTri"></div>
+            </div>
+
+            <div class="panel">
+                <div class="hist-title">Recentes</div>
+                <div class="hist-grid" id="histGrid"></div>
+            </div>
+
+        </div>
+
+        <!-- BOTTOM BAR — Shape selector -->
+        <div class="bottom-bar">
+            <span>Geometria do Cristal</span>
+            <div class="shape-row">
+                <button class="shape-btn active" data-shape="icosa" onclick="setShape('icosa')">Icosaedro</button>
+                <button class="shape-btn" data-shape="octa" onclick="setShape('octa')">Octaedro</button>
+                <button class="shape-btn" data-shape="dodeca" onclick="setShape('dodeca')">Dodecaedro</button>
+                <button class="shape-btn" data-shape="estrela" onclick="setShape('estrela')">Estrela</button>
+                <button class="shape-btn" data-shape="espinho" onclick="setShape('espinho')">Espinho</button>
+                <button class="shape-btn" data-shape="organico" onclick="setShape('organico')">Orgânico</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
